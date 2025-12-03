@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+{% load static %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio Evaluación N1</title>
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+</head>
+<body>
+    <header>
+        <h1>Solicitud de Materiales y Herramientas</h1>
+        <p>Solicita productos desde la bodega, elige cantidades y variantes según lo que necesites.</p>
+    </header>
+    <main>
+        <h2>Realizar Solicitud</h2>
+        <div id="mensajeExito" style="display:none; padding:10px; margin-bottom:15px; border-radius:4px; background:#c8e6c9; color:#2e7d32;"></div>
+        
+        <!-- Selector de tipo de solicitud -->
+        <div style="margin-bottom: 30px; padding: 20px; background: #f9f9f9; border-radius: 8px;">
+            <label style="font-weight: 600; display: block; margin-bottom: 15px;">Tipo de Solicitud:</label>
+            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                <label style="display: flex; align-items: center; cursor: pointer;">
+                    <input type="radio" name="tipo_solicitud" value="material" checked style="margin-right: 8px;">
+                    <span>📦 Material</span>
+                </label>
+                <label style="display: flex; align-items: center; cursor: pointer;">
+                    <input type="radio" name="tipo_solicitud" value="herramienta" style="margin-right: 8px;">
+                    <span>🔧 Herramienta</span>
+                </label>
+                <label style="display: flex; align-items: center; cursor: pointer;">
+                    <input type="radio" name="tipo_solicitud" value="bodega" style="margin-right: 8px;">
+                    <span>🏭 Bodega</span>
+                </label>
+            </div>
+        </div>
+        
+        <form id="formularioSolicitud">
+            {% csrf_token %}
+            
+            <!-- Interfaz Material -->
+            <div id="interfaz-material" class="interfaz-contenedor" style="display:block;">
+                <h3 style="color: #1976d2; border-bottom: 2px solid #1976d2; padding-bottom: 10px;">📦 Solicitar Material</h3>
+                <div class="form-group">
+                    <label for="bodega_material">Bodega:</label>
+                    <select id="bodega_material" name="bodega_material">
+                        <option value="">Seleccionar bodega</option>
+                        {% for bodega in bodegas %}
+                            <option value="{{ bodega.id }}">{{ bodega.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="material">Material:</label>
+                    <select id="material" name="material">
+                        <option value="">Seleccionar material</option>
+                        {% for material in materiales %}
+                            <option value="{{ material.id }}">{{ material.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="cantidad_material">Cantidad (bolsas de kilo):</label>
+                    <input type="number" id="cantidad_material" name="cantidad_material" min="1" value="1">
+                </div>
+            </div>
+            
+            <!-- Interfaz Herramienta -->
+            <div id="interfaz-herramienta" class="interfaz-contenedor" style="display:none;">
+                <h3 style="color: #ff9800; border-bottom: 2px solid #ff9800; padding-bottom: 10px;">🔧 Solicitar Herramienta</h3>
+                <div class="form-group">
+                    <label for="bodega_herramienta">Bodega:</label>
+                    <select id="bodega_herramienta" name="bodega_herramienta">
+                        <option value="">Seleccionar bodega</option>
+                        {% for bodega in bodegas %}
+                            <option value="{{ bodega.id }}">{{ bodega.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="herramienta">Herramienta:</label>
+                    <select id="herramienta" name="herramienta">
+                        <option value="">Seleccionar herramienta</option>
+                        {% for herramienta in herramientas %}
+                            <option value="{{ herramienta.id }}">{{ herramienta.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="cantidad_herramienta">Cantidad:</label>
+                    <input type="number" id="cantidad_herramienta" name="cantidad_herramienta" min="1" value="1">
+                </div>
+                <div class="form-group">
+                    <label for="variante">Variante:</label>
+                    <select id="variante" name="variante">
+                        <option value="">Seleccionar variante</option>
+                        <option value="electrica">⚡ Eléctrica</option>
+                        <option value="manual">🔨 Manual</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Interfaz Bodega -->
+            <div id="interfaz-bodega" class="interfaz-contenedor" style="display:none;">
+                <h3 style="color: #4caf50; border-bottom: 2px solid #4caf50; padding-bottom: 10px;">🏭 Solicitar Información de Bodega</h3>
+                <div class="form-group">
+                    <label for="bodega_info">Bodega:</label>
+                    <select id="bodega_info" name="bodega_info">
+                        <option value="">Seleccionar bodega</option>
+                        {% for bodega in bodegas %}
+                            <option value="{{ bodega.id }}">{{ bodega.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="detalle_bodega">Detalle Requerido:</label>
+                    <select id="detalle_bodega" name="detalle_bodega">
+                        <option value="">Seleccionar detalle</option>
+                        <option value="inventario">📊 Ver Inventario</option>
+                        <option value="mantenimiento">🔧 Solicitar Mantenimiento</option>
+                        <option value="limpieza">🧹 Solicitar Limpieza</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="descripcion_bodega">Descripción / Notas:</label>
+                    <textarea id="descripcion_bodega" name="descripcion_bodega" rows="4" style="width: 100%; padding: 8px; border: 1px solid #bbb; border-radius: 4px; box-sizing: border-box;"></textarea>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-submit">Enviar Solicitud</button>
+        </form>
+        
+        <h2>Solicitudes Realizadas</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Tipo</th>
+                    <th>Bodega</th>
+                    <th>Detalles</th>
+                    <th>Cantidad</th>
+                    <th>Fecha</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="tablaSolicitudes">
+                <tr><td colspan="6" style="text-align:center; color:#666;">No hay solicitudes registradas.</td></tr>
+            </tbody>
+        </table>
+    </main>
+    
+    <script src="{% static 'script.js' %}"></script>
+</body>
+</html>
